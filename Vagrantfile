@@ -10,10 +10,13 @@ VAGRANT_CONFIG_API_VERSION = 2
 # backwards compatibility). Please don't change it unless you know what
 # you're doing.
 Vagrant.configure(VAGRANT_CONFIG_API_VERSION) do |config|
+  if Vagrant.has_plugin?("vagrant-vbguest")
+    config.vbguest.auto_update = false
+  end
 
   config.ssh.config = 'ssh_config'
 
-  config.vm.box = "centos/7"
+  config.vm.box = "almalinux/9"
 
   # empty but it gives the VM a name
   config.vm.define 'spofford' do
@@ -28,10 +31,10 @@ Vagrant.configure(VAGRANT_CONFIG_API_VERSION) do |config|
   # within the machine from a port on the host machine; these are the
   # 'standard' ports +1 to allow for coexistence with apps using those
   # ports on the host
-  
+
   # Rails on 3001
   config.vm.network "forwarded_port", guest: 3000, host: 3001
-  # Solr on 8984
+  # Solr on 8985
   config.vm.network "forwarded_port", guest: 8983, host: 8985
 
   # Create a private network, which allows host-only access to the machine
@@ -78,7 +81,7 @@ Vagrant.configure(VAGRANT_CONFIG_API_VERSION) do |config|
         puts "Creating a .password file for the database"
         chars = '#!@$%^&*()_+-=][|<>,.;'.split("")
         dbpw = [*('a'..'z'),*('A'..'Z'),*('0'..'9'),*chars].sample(24).join
-        File.open(".password","w") do |f| 
+        File.open(".password","w") do |f|
                 f.write(dbpw)
         end
   else
@@ -106,7 +109,7 @@ TMPL
     end
   end
 
-  if not File.exist?("postgres-setup.sql") 
+  if not File.exist?("postgres-setup.sql")
         password = dbpw
         b = binding
         sqlSetup = sqlTemplate.result(b)
