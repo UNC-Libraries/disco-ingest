@@ -19,9 +19,11 @@
     app_user: vagrant
     app_group: "{{ app_user }}"
     postgresql_flavor: pgdg
-    postgresql_version: 10
-    epel_repo_url: "https://dl.fedoraproject.org/pub/epel/epel-release-latest={{ ansible_distribution_major_version }}.noarch.rpm"
-    epel_repo_gpg_key_url: "https://dl.fedoraproject.org/pub/epel/RPM-GPG-KEY-EPEL-{{ ansible_distribution_major_version }}"
+    postgresql_version: 14
+    postgresql_default_auth_method: trust
+    postgresql_pg_hba_local_socket: false
+    postgresql_pg_hba_conf:
+      - local all all   trust
     epel_repofile_path: "/etc/yum.repos.d/epel.repo"
 
     rails_env:
@@ -65,6 +67,13 @@
       package:
         name: "{{ yum_packages }}"
         state: latest
+
+    # Requires enabling CRB repo
+    - name: Install postgres
+      package:
+        name: "postgresql{{postgresql_version}}-devel"
+        state: latest
+        enablerepo: crb
 
     - name: Ensure redis service is enabled
       systemd:
