@@ -5,7 +5,6 @@
 
   roles:
     - galaxyproject.postgresql
-    - geerlingguy.repo-epel
 
   vars:
     app_install_dir: /vagrant
@@ -24,7 +23,6 @@
     postgresql_pg_hba_local_socket: false
     postgresql_pg_hba_conf:
       - local all all   trust
-    epel_repofile_path: "/etc/yum.repos.d/epel.repo"
 
     rails_env:
       DB_USER: shrindex
@@ -51,14 +49,6 @@
       - wget
       - python-psycopg2
       - lsof
-
-  pre_tasks:
-    - name: Install high priority packages
-      package:
-        name:
-          - epel-release
-          - centos-release-scl-rh
-        state: latest
 
   tasks:
 
