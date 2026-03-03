@@ -9,9 +9,9 @@
 
   vars:
     app_install_dir: /vagrant
-    solr_version: 7.7.1
+    solr_version: "9.4.0"
     solr_lib_dir: "{{ app_install_dir }}/solr-dir/solr-{{ solr_version }}/server/solr/lib"
-    solr_contrib_dir: "{{ app_install_dir }}/solr-dir/solr-{{ solr_version }}/contrib"
+    solr_contrib_dir: "{{ app_install_dir }}/solr-dir/solr-{{ solr_version }}/modules"
 
     solr_cloud_scripts_dir: "/vagrant/solr-dir/solr-{{ solr_version }}/server/scripts/cloud-scripts"
     solr_configset_cmd: "zkcli.sh -zkhost localhost:9983 -cmd upconfig -confname trlnbib -confdir /home/{{ app_user }}/solr-config/trlnbib"
@@ -41,11 +41,10 @@
       - readline-devel
       - redis
       - dkms
-      - java-1.8.0-openjdk-headless
+      - java-17-openjdk-headless # needs to be installed before solr installation
       - libxml2-devel
       - libxslt-devel
       - sqlite-devel
-      - "postgresql{{postgresql_version}}-devel"
       - libpqxx-devel
       - yajl
       - vim-enhanced
@@ -167,77 +166,5 @@
         chdir: "{{ app_install_dir }}"
       become_user: "{{ app_user }}"
 
-    - name: stat solr install dir
-      stat:
-        path: "{{ app_install_dir }}/solr-dir/solr-{{ solr_version }}"
-      register: solr_install_stat
-
-    - name: Install solr via the solrtask gem
-      shell: 'bash -lc "bundle exec solrtask -v {{solr_version}} install"'
-      args:
-        chdir: "{{ app_install_dir }}"
-      become_user: "{{ app_user }}"
-      when: not solr_install_stat.stat.exists
-
-    - name: Ensure existence of solr solr lib dir
-      file:
-        path: "{{ solr_lib_dir }}"
-        state: directory
-        owner: "{{ app_user }}"
-        group: "{{ app_user }}"
-        mode: 0755
-
-    - name: Copy needed contrib jars to solr lib dir
-      copy:
-        src: "{{ item }}"
-        dest: "{{ solr_lib_dir }}"
-        mode: 0755
-        owner: "{{ app_user }}"
-        group: "{{ app_user }}"
-      with_fileglob:
-        - "{{ solr_contrib_dir }}/analysis-extras/lib/*.jar"
-        - "{{ solr_contrib_dir }}/analysis-extras/lucene-libs/*icu-*.jar"
-
-    - name: Copy TRLN Discovery extension jars to solr lib dir
-      copy:
-        src: "{{ item }}"
-        dest: "{{ solr_lib_dir }}"
-        mode: 0755
-        owner: "{{ app_user }}"
-      with_fileglob:
-        - files/*.jar
-
-    - name: Start solr
-      shell: "bash -lc 'bundle exec solrtask -v {{ solr_version }} start'"
-      args:
-        chdir: "{{ app_install_dir }}"
-      become_user: "{{ app_user }}"
-
-    - name: Pull latest argon configset (public) from github
-      git:
-        repo: https://github.com/trln/argon-solr-config
-        dest: "/home/{{ app_user }}/solr-config"
-        clone: true
-      become_user: "{{ app_user }}"
-
-    - name: Install Solr configset
-      shell: "bash -lc '{{ solr_cloud_scripts_dir }}/{{ solr_configset_cmd }}'"
-      args:
-        chdir: /vagrant
-      become_user: "{{ app_user }}"
-
-    - name: Query solr for collections
-      uri:
-        url: http://localhost:8983/solr/admin/collections?action=list
-        return_content: yes
-      register: list_cmd
-
-    - name: show API result
-      debug:
-        msg: "{{ list_cmd }}"
-    - name: Create solr collection
-      shell: "bash -lc 'solr-dir/solr-{{ solr_version }}/bin/solr create_collection -n trlnbib -c trlnbib'"
-      args:
-        chdir: /vagrant
-      become_user: "{{ app_user }}"
-      when: "'trlnbib' not in (list_cmd.content | from_json)['collections']"
+    - name: Install and setup solr
+      include_tasks: tasks/solr.yml

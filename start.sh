@@ -22,17 +22,17 @@ while getopts ":c"  opt; do
 	esac
 done
 
-export SOLR_DIR=solr-dir/solr-7.7.1
+export SOLR_DIR=solr-dir/solr-9.4.0
 
 if [ -d "$SOLR_DIR" ]; then
   echo "Ensuring Solr is running"
   SOLR_BIN="$SOLR_DIR/bin/solr"
   if [ -e "$SOLR_BIN" ]; then
     echo "Hey I found solr binary at $SOLR_BIN"
-solr-dir/solr-7.7.1/bin/solr status
+    "$SOLR_BIN" status
     RESULT=`$SOLR_BIN status`
     STATUS=$?
-    if [ "$STATUS" != "0" ]; then
+    if echo "$RESULT" | grep -q "No Solr nodes are running"; then
       $SOLR_BIN start -c
     else
       echo "Solr appears to be running already, good."
@@ -95,7 +95,7 @@ fi
 
 export DB_NAME DB_USER SECRET_KEY_BASE
 
-if [ "$BIND_ALL_ADDRESSES" == "yes" ]; then 
+if [ "$BIND_ALL_ADDRESSES" == "yes" ]; then
     bundle exec rails s -b 0.0.0.0 -d
 else
    # in any other environment, don't do that.
