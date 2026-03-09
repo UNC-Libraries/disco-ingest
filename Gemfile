@@ -118,6 +118,8 @@ group :development do
 end
 
 group :test do
+  gem 'psych', '~> 4.0'
+  gem 'irb'
   gem 'pry-byebug'
   #gem 'warden'
   gem 'timecop', '~> 0.9.1'

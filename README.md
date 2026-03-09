@@ -328,7 +328,7 @@ Testing creates a database called `shrindex_testing` which will be deleted at
 the end of the run.  Ensure that the database user in the `test` environment
 has the requisite permissions.
 
-    $ bundle exec rake test
+    $ bundle exec rails test
 
 ### Sample Package Ingest Command
 
