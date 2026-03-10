@@ -4,18 +4,18 @@ on:
   push:
   pull_request:
 
-    
+
 
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        ruby: [ '2.7.5', '3.0.3', '3.2.2']
-    
+        ruby: [ '3.3.10']
+
     env:
-      POSTGRES_PASSWORD: l0lIhaveAdminNow 
-        
+      POSTGRES_PASSWORD: l0lIhaveAdminNow
+
     services:
       db:
         image: postgres:10.15
@@ -36,11 +36,11 @@ jobs:
           --health-timeout 5s
           --health-retries 5
         ports:
-          - 6379:6379      
+          - 6379:6379
     steps:
       - name: Check code out
         uses: actions/checkout@v2
-    
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -56,10 +56,10 @@ jobs:
           yes | gem update --system --force
 
       - name: Update Rubygems
-        run: gem update --system 3.3.22
+        run: gem update --system 3.5.22
 
       - name: Install Bundler
-        run: gem install bundler
+        run: gem install bundler -v 2.7.2
 
       - name: Install dependencies
         run: |
@@ -73,6 +73,6 @@ jobs:
           APP_POSTGRES_PASSWORD: ${{ env.POSTGRES_PASSWORD }}
 
       - name: Run tests
-        run: bundler exec rake
+        run: bundler exec rails test
         env:
-          APP_POSTGRES_PASSWORD: ${{ env.POSTGRES_PASSWORD }} 
+          APP_POSTGRES_PASSWORD: ${{ env.POSTGRES_PASSWORD }}
