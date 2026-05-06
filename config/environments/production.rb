@@ -8,6 +8,8 @@ Rails.application.configure do
   # the latter
   config.hosts << '.lib.unc.edu'
   config.hosts << 'localhost'
+  config.hosts << 'localhost4'
+  config.hosts << 'localhost4:3000'
   config.hosts << "#{IPSocket.getaddress(Socket.gethostname)}"
 
   # Code is not reloaded between requests.
