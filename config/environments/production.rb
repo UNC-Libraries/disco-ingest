@@ -7,6 +7,7 @@ Rails.application.configure do
   # and also the current IP (although we might want to investigate
   # the latter
   config.hosts << '.lib.unc.edu'
+  config.hosts << '.libint.unc.edu'
   config.hosts << 'localhost'
   config.hosts << "#{IPSocket.getaddress(Socket.gethostname)}"
 
