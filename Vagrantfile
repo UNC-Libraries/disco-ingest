@@ -19,7 +19,7 @@ Vagrant.configure(VAGRANT_CONFIG_API_VERSION) do |config|
   config.vm.box = "almalinux/9"
 
   # empty but it gives the VM a name
-  config.vm.define 'spofford' do
+  config.vm.define 'disco-ingest' do
   end
 
   # Disable automatic box update checking. If you disable this, then
@@ -59,7 +59,7 @@ Vagrant.configure(VAGRANT_CONFIG_API_VERSION) do |config|
   # Example for VirtualBox:
   #
   config.vm.provider :virtualbox do |vb|
-    vb.name = 'Spofford'
+    vb.name = 'disco-ingest'
     # Display the VirtualBox GUI when booting the machine
     vb.gui = false
     # Customize the amount of memory on the VM:
