@@ -96,6 +96,10 @@ gem 'argot', github: 'trln/argot-ruby', tag: 'v1.3.1'
 # Use Capistrano for deployment
 # gem 'capistrano-rails', group: :development
 
+# Ruby stdlib gems that are no longer default gems in Ruby 3.4+
+gem 'bigdecimal'
+gem 'mutex_m'
+
 group :development, :test do
   # Call 'byebug' anywhere in the code to stop execution and get a debugger
   # console

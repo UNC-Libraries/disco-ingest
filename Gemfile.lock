@@ -79,6 +79,7 @@ GEM
       execjs (~> 2)
     base64 (0.2.0)
     bcrypt (3.1.20)
+    bigdecimal (4.1.2)
     bindex (0.8.1)
     bootstrap (4.6.2)
       autoprefixer-rails (>= 9.1.0)
@@ -150,6 +151,7 @@ GEM
     minitest (5.22.3)
     minitest-stub-const (0.6)
     mock_redis (0.41.0)
+    mutex_m (0.3.0)
     net-imap (0.6.3)
       date
       net-protocol
@@ -297,6 +299,7 @@ PLATFORMS
 DEPENDENCIES
   active_record_upsert
   argot!
+  bigdecimal
   bootstrap (~> 4)
   byebug
   devise (~> 4.8)
@@ -310,6 +313,7 @@ DEPENDENCIES
   mini_portile2
   minitest-stub-const
   mock_redis (~> 0.27)
+  mutex_m
   pry-byebug
   psych (~> 4.0)
   puma
