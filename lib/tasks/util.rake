@@ -1,3 +1,4 @@
+require 'fileutils'
 require 'json'
 require 'open-uri'
 require 'redis'
@@ -17,7 +18,7 @@ namespace :util do
 
     save_dir = File.join(ENV.fetch('APP_STASH_DIRECTORY', '/opt/trln'), 'deletes')
 
-    File.mkdir(save_dir) unless File.directory?(save_dir)
+    FileUtils.mkdir_p(save_dir) unless File.directory?(save_dir)
 
     deletes_file_path = File.join(save_dir, "/deletes_#{Time.current.to_date.strftime('%F')}.txt")
 
@@ -51,11 +52,6 @@ namespace :util do
       download_file = File.join(DEFAULT_DESTINATION, "#{DEFAULT_FILENAME}")
       if file_too_old?(filename: download_file)
         system('curl', '-L', '-o', download_file, DEFAULT_SOURCE)
-        URI.open("#{DEFAULT_SOURCE}") do |file|
-          File.open("#{DEFAULT_FILENAME}", 'wb') do |output_file|
-            output_file.write(file.read)
-          end
-        end
       else
         puts "download file exists and is less than 7 days old. Using that."
       end

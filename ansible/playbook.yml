@@ -77,6 +77,17 @@
         state: present
         insertafter: EOF
 
+    - name: Ensure app data storage directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: vagrant
+        group: vagrant
+        mode: '2775'
+      become: true
+      loop:
+        - /opt/trln
+
     - name: Upgrade ruby version
       dnf:
         name: '@ruby:3.3'
