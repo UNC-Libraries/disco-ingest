@@ -96,6 +96,10 @@ gem 'argot', github: 'trln/argot-ruby', tag: 'v1.3.1'
 # Use Capistrano for deployment
 # gem 'capistrano-rails', group: :development
 
+# Ruby stdlib gems that are no longer default gems in Ruby 3.4+
+gem 'bigdecimal'
+gem 'mutex_m'
+
 group :development, :test do
   # Call 'byebug' anywhere in the code to stop execution and get a debugger
   # console
@@ -108,6 +112,7 @@ gem 'mini_portile2'
 group :development do
   # Access an IRB console on exception pages or by using <%= console %>
   # anywhere in the code.
+  gem 'rake'
   gem 'listen', '~> 3.0.5'
   gem 'web-console'
   # Spring speeds up development by keeping your application running in the
@@ -117,6 +122,8 @@ group :development do
 end
 
 group :test do
+  gem 'psych', '~> 4.0'
+  gem 'irb'
   gem 'pry-byebug'
   #gem 'warden'
   gem 'timecop', '~> 0.9.1'

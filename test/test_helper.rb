@@ -4,6 +4,7 @@ require 'rails/test_help'
 require 'tempfile'
 require 'timecop'
 require 'pry-byebug'
+require 'minitest/stub_const'
 
 ActiveRecord::Migration.maintain_test_schema!
 

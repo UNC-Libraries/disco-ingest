@@ -1,3 +1,7 @@
+# Disco Ingest
+
+Disco Ingest is a UNC-centered adaptation of TRLN's [Spofford](https://github.com/trln/trln-ingest/), focused on supporting ingest into a TRLN Discovery environment containing only UNC records rather than records from across TRLN.
+
 # Spofford -- TRLN Ingest
 
 Spofford is a Rails application for ingesting and enhancing bibliographic
@@ -73,11 +77,11 @@ Unless you tell it otherwise, `docker-compose` and friends will probably put
 all containers it starts into the same network (`bridge` by default -- see https://docs.docker.com/network/ for more details). When running `trln_argon` inside a container, it can't see the services exposed to the _host_ at `localhost` but you can use `host.containers.internal` instead to access the services exposed
 by containers, even if they're started from another process.
 
-In this case, put 
+In this case, put
 
-`SOLR_URL: http://host.containers.internal:8983/solr/trlnbib` 
+`SOLR_URL: http://host.containers.internal:8983/solr/trlnbib`
 
-in 
+in
 
 `trln_argon/.internal_test_app/config/local_env.yml` (adjust as necessary for
 the particulars of the application you're working with). Note that with
@@ -125,7 +129,7 @@ For everything else, of if you want to install things outside of the confines of
 it's trying to do.
 
 Before executing `vagrant up` for the first time, if you're using Virtualbox as
-your VM provider,  make sure you have installed the `vagrant-vbguest` plugin: 
+your VM provider,  make sure you have installed the `vagrant-vbguest` plugin:
 
     $ vagrant plugin install vagrant-vbguest
 
@@ -152,7 +156,7 @@ Other vagrant commands you may find useful:
     $ vagrant suspend # save current state of VM and stop running it
     $ vagrant resume # re-start a suspended VM
     $ vagrant ssh # log in to the VM
-    $ vagrant destroy # stops the VM (if running) and deletes it 
+    $ vagrant destroy # stops the VM (if running) and deletes it
     $ vagrant status # see which VMS are running
 
 `vagrant ssh` puts you in `/vagrant` on the guest VM, which is mounted at the root of this repository.  This means you can edit files on the host machine using your favourite editor, and they will be made available 'inside' the VM.
@@ -181,7 +185,7 @@ Spofford.   In addition, the Solr instance will be forwarded to 8985 on the host
 
 (the below are run during VM provisioning)
 
-If you are running under Vagrant, and you have already created your database with 
+If you are running under Vagrant, and you have already created your database with
 
     $ bundle exec rake db:migrate
 
@@ -193,7 +197,7 @@ contexts for security reasons) by running the custom task:
 This will create a user `admin@localhost` with the password you can see by
 looking in `lib/tasks/user.rake`; it will have admin privileges and be approved to use the application.
 
-#### Running Spofford 
+#### Running Spofford
 
     $ cd /vagrant && ./start.sh
 
@@ -203,14 +207,14 @@ deployments will need to separate out Sidekiq and Rails services.
 #### Spofford endpoints
 
 The index page shows the most recent 'transactions' (ingest package
-submissions).  Transaction pages have paths like `/transaction/:id`; 
+submissions).  Transaction pages have paths like `/transaction/:id`;
 
 Once documents are ingested, they can be viewed at
 `http://localhost:3001/record/:id` where `:id` is the unique ID of the record, e.g. something like `NCCU1293879`.  This resulting page gives you a quick overview of the record's main characteristics and shows you the 'raw' Argot stored for it.  `/record` by itself will show you links to a bunch of recently updated records.
 
 Any of the above URLs can also be fetched as JSON via appending `.json` to them.
 
-#### Ingest 
+#### Ingest
 
 You can POST Argot flavoured concatenated JSON' to
 `http://localhost:3001/ingest/[institution code]` and it will do some minimal
@@ -243,11 +247,11 @@ available at `http://localhost:3001/sidekiq`.  This URL will need to be secured 
 
 During development, you may find the custom rake task `util:clear_sidekiq`
 useful; Sidekiq has a 'retry' feature which will try to re-run any failed jobs,
-and if you've cleaned out your database, you can get a lot of errors.  Running 
+and if you've cleaned out your database, you can get a lot of errors.  Running
 this *will* wipe out sidekiq's data store (a redis instance, which sidekiq starts for you automatically).
 
 Sidekiq worker tasks are defined in `workers/` directory, and may make use of
-services which will be located in `services/` directory.  
+services which will be located in `services/` directory.
 
 See `services/transaction_processor.rb` for the logic that manages the JSON->database data flow.
 
@@ -260,17 +264,17 @@ us to create indexes on and query into the JSON content itself, e.g. to look
 for a document with a certain ISBN, you can run something like
 
 ```sql
-SELECT 
-  id, content#>'{title,main,value}' 
+SELECT
+  id, content#>'{title,main,value}'
 FROM
-  documents 
-WHERE 
+  documents
+WHERE
   content->'isbn' ? '9251021511';
 ```
 
 (roughly, give me the ID and the text content at the path `title.main.value` in
 the (JSON-typed) 'content' field  for all documents where \[this isbn\] is in
-the array of the `isbn` field).  
+the array of the `isbn` field).
 
 Currently, we are *not* indexing any of the fields inside Postgres, but ISBN
 would be a natural one to look at.
@@ -283,7 +287,7 @@ environment variables that impact how this application works:
 |Variable  | Default   | Used in File | Notes
 |----------|:---------:|------|------|
 | `DB_ADAPTER` | `postgres` |  `config/database.yml` | see above
-| `DB_HOST`   | (not set)   | `config/databse.yml` | hostname to connect to (assumes standard port 5432);  if not set, assumes connection to DB running on the same machine via UNIX socket | 
+| `DB_HOST`   | (not set)   | `config/databse.yml` | hostname to connect to (assumes standard port 5432);  if not set, assumes connection to DB running on the same machine via UNIX socket |
 | `DB_NAME` | `shrindex` | `config/database.yml` | the database name
 | `DB_USER` | `set_env_vars` | `config/database.yml` | username
 | `DB_PASSWORD` | (not set) | `config/database.yml` | default PostgreSQL setup uses 'ident' auth from localhost, which requires this to not be set.
@@ -304,7 +308,7 @@ stanza:
 
 ```
 # assuming service name == 'trln-ingest'
-EnvironmentFile=/etc/default/trln-ingest 
+EnvironmentFile=/etc/default/trln-ingest
 PassEnvironment=DB_HOST DB_USER DB_PASSWORD DB_ADAPTER DB_NAME RAILS_ENV TRANSACTION_FILES_BASE_
 ```
 
@@ -328,7 +332,7 @@ Testing creates a database called `shrindex_testing` which will be deleted at
 the end of the run.  Ensure that the database user in the `test` environment
 has the requisite permissions.
 
-    $ bundle exec rake test
+    $ bundle exec rails test
 
 ### Sample Package Ingest Command
 

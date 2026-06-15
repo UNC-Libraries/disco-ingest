@@ -1,0 +1,96 @@
+---
+  - name: Create install directory
+    file: "path={{ app_install_dir }}/solr-dir state=directory"
+    become: true
+
+  - name: stat cached solr download
+    stat:
+      path: "/vagrant/solr-{{ solr_version }}.tgz"
+    register: cached_solr_download_status
+
+  # Download Solr distribution archive
+  - name: Download Solr {{ solr_version }}
+    get_url:
+      url: https://archive.apache.org/dist/solr/solr/{{ solr_version }}/solr-{{ solr_version }}.tgz
+      dest: "/vagrant/solr-{{ solr_version }}.tgz"
+    become: true
+    when: not cached_solr_download_status.stat.exists
+
+  - name: stat solr install dir
+    stat:
+      path: "{{ app_install_dir }}/solr-dir/solr-{{ solr_version }}"
+    register: solr_install_stat
+
+  - name: Extract Solr
+    unarchive:
+      src: "/vagrant/solr-{{ solr_version }}.tgz"
+      dest: "{{ app_install_dir }}/solr-dir"
+    become: true
+    when: not solr_install_stat.stat.exists
+
+   # Run Solr install script
+  - name: Install Solr
+    command: "{{ app_install_dir }}/solr-dir/solr-{{ solr_version }}/bin/install_solr_service.sh /vagrant/solr-{{ solr_version }}.tgz -n -u {{ app_user }} -i {{ app_install_dir }}"
+    become: true
+    when: not solr_install_stat.stat.exists
+
+  - name: Ensure existence of solr solr lib dir
+    file:
+      path: "{{ solr_lib_dir }}"
+      state: directory
+      owner: "{{ app_user }}"
+      group: "{{ app_user }}"
+      mode: 0755
+
+  - name: Copy needed contrib jars to solr lib dir
+    copy:
+      src: "{{ item }}"
+      dest: "{{ solr_lib_dir }}"
+      mode: 0755
+      owner: "{{ app_user }}"
+      group: "{{ app_user }}"
+    with_fileglob:
+      - "{{ solr_contrib_dir }}/analysis-extras/lib/*.jar"
+
+  - name: Copy TRLN Discovery extension jars to solr lib dir
+    copy:
+      src: "{{ item }}"
+      dest: "{{ solr_lib_dir }}"
+      mode: 0755
+      owner: "{{ app_user }}"
+    with_fileglob:
+      - files/*.jar
+
+  - name: Start/restart Solr
+    command: "{{ app_install_dir }}/solr-dir/solr-{{ solr_version }}/bin/solr restart -c"
+    become_user: "{{ app_user }}"
+
+  - name: Pull latest trlnbib configset (public) from github
+    git:
+      repo: https://github.com/trln/trlnbib-solr-config
+      dest: "/home/{{ app_user }}/solr-config/trlnbib"
+      clone: true
+    become_user: "{{ app_user }}"
+
+  - name: Install Solr configset
+    shell: "bash -lc '{{ solr_cloud_scripts_dir }}/{{ solr_configset_cmd }}'"
+    args:
+      chdir: /vagrant
+    become_user: "{{ app_user }}"
+
+  - name: Query solr for collections
+    uri:
+      url: http://localhost:8983/solr/admin/collections?action=list
+      return_content: yes
+    register: list_cmd
+
+  - name: show API result
+    debug:
+      msg: "{{ list_cmd }}"
+
+  - name: Create solr collection
+    shell: "bash -lc 'solr-dir/solr-{{ solr_version }}/bin/solr create_collection -n trlnbib -c trlnbib'"
+    args:
+      chdir: /vagrant
+    become_user: "{{ app_user }}"
+    when: "'trlnbib' not in (list_cmd.content | from_json)['collections']"

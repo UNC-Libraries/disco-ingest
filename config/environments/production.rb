@@ -6,7 +6,8 @@ Rails.application.configure do
   # should add localhost, allow any *.discovery.trln.org
   # and also the current IP (although we might want to investigate
   # the latter
-  config.hosts << '.discovery.trln.org'
+  config.hosts << '.lib.unc.edu'
+  config.hosts << '.libint.unc.edu'
   config.hosts << 'localhost'
   config.hosts << "#{IPSocket.getaddress(Socket.gethostname)}"
 
